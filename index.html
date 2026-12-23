@@ -283,8 +283,8 @@
               <input type="text" id="quickRealNameInput" autocomplete="off" placeholder="Contoh: Budi / @budi" class="w-full bg-[#060913] border border-slate-700 focus:border-purple-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
             </div>
             <div>
-              <label for="quickNameInput" class="block text-[10px] font-bold uppercase tracking-wider text-cyan-300/90 mb-1">Username / Display Name Roblox <span class="text-rose-400">*</span></label>
-              <input type="text" id="quickNameInput" list="existingPlayersList" required autocomplete="off" placeholder="Contoh: KingAngler99" class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
+              <label for="quickNameInput" class="block text-[10px] font-bold uppercase tracking-wider text-cyan-300/90 mb-1">Username / Display Name / id:UserID <span class="text-rose-400">*</span></label>
+              <input type="text" id="quickNameInput" list="existingPlayersList" required autocomplete="off" placeholder="Contoh: KingAngler99 atau id:123456" class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
             </div>
           </div>
 
@@ -326,10 +326,10 @@
               <span id="sortPendingBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">⏳ Auto-sort 10d...</span>
               <span id="lockBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">🔒 TERKUNCI</span>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Avatar Roblox (exact username/display name) • Auto-sort 10 detik.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Avatar Roblox (multi-proxy + id:UserID) • Auto-sort 10 detik.</p>
           </div>
           <div class="flex items-center gap-2 sm:w-auto">
-            <button type="button" onclick="clearAvatarCache()" title="Bersihkan cache foto avatar" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-300 cursor-pointer whitespace-nowrap">
+            <button type="button" onclick="clearAvatarCache()" title="Bersihkan cache foto avatar & retry" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-300 cursor-pointer whitespace-nowrap">
               🖼️ Clear Ava
             </button>
             <input type="text" id="searchPlayer" oninput="renderLeaderboard()" placeholder="🔍 Cari nama / rod / pet..." class="w-full sm:w-48 bg-[#060913] border border-slate-800 focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
@@ -355,7 +355,7 @@
         <div id="emptyState" class="py-12 px-4 text-center">
           <div class="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center mx-auto mb-3 text-2xl">🐟</div>
           <h3 class="text-sm font-bold text-slate-200">Menunggu peserta atau data tangkapan masuk...</h3>
-          <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">Isi Username/Display Name di atas, klik "Paste Broadcast WA", atau aktifkan skrip webhook Roblox ke Supabase.</p>
+          <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">Isi Username/Display Name/id:UserID di atas, klik "Paste Broadcast WA", atau aktifkan skrip webhook Roblox ke Supabase.</p>
         </div>
       </section>
     </div>
@@ -408,8 +408,8 @@
         </div>
 
         <div>
-          <label for="displayNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Username / Display Name Roblox <span class="text-rose-400">*</span></label>
-          <input type="text" id="displayNameInput" list="existingPlayersList" required autocomplete="off" placeholder="Contoh: KingAngler99" class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+          <label for="displayNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Username / Display Name / id:UserID <span class="text-rose-400">*</span></label>
+          <input type="text" id="displayNameInput" list="existingPlayersList" required autocomplete="off" placeholder="Contoh: KingAngler99 atau id:123456" class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
           <datalist id="existingPlayersList"></datalist>
         </div>
 
@@ -563,8 +563,10 @@
     const SUPABASE_URL = "https://wstjzfdbyvwigccytote.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Ydp6TcVc5JGpr5m31UNDRw_UZR_KPqd";
 
-    const STORAGE_KEY = 'azc_galtam_state_live_v2';
-    const AVATAR_CACHE_KEY = 'azc_roblox_avatar_cache_v2';
+    const STORAGE_KEY = 'azc_galtam_state_live_v3_1';
+    const AVATAR_CACHE_KEY = 'azc_roblox_avatar_cache_v3_1';
+    const LEGACY_STATE_KEYS = ['azc_galtam_state_live_v3', 'azc_galtam_state_live_v2'];
+    const LEGACY_AVATAR_KEYS = ['azc_roblox_avatar_cache_v3', 'azc_roblox_avatar_cache_v2'];
 
     let players = [];
     let displayOrderIds = [];
@@ -575,9 +577,13 @@
     let timerStatus = 'STANDBY';
     let lastCatchId = 0;
     let leaderboardUpdateTimer = null;
+    let saveStateTimer = null;
 
     let avatarCache = {};
     const avatarInFlight = new Set();
+    const avatarQueue = [];
+    let activeAvatarWorkers = 0;
+    const MAX_AVATAR_WORKERS = 4;
 
     let eventInfo = {
       badge: "GALATAMA SPESIAL • FREE ENTRY",
@@ -607,8 +613,17 @@
 
     function loadAvatarCache() {
       try {
-        const raw = localStorage.getItem(AVATAR_CACHE_KEY);
-        if (raw) avatarCache = JSON.parse(raw) || {};
+        const keys = [AVATAR_CACHE_KEY, ...LEGACY_AVATAR_KEYS];
+        for (const k of keys) {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              avatarCache = { ...parsed, ...avatarCache };
+              if (k === AVATAR_CACHE_KEY) break;
+            }
+          }
+        }
       } catch (e) { avatarCache = {}; }
     }
 
@@ -618,12 +633,14 @@
 
     function clearAvatarCache() {
       avatarCache = {};
+      avatarInFlight.clear();
+      avatarQueue.length = 0;
       saveAvatarCache();
       players.forEach(p => { p.avatarUrl = ''; });
       saveState();
       renderLeaderboard();
       hydrateAllAvatars();
-      showToast('Cache avatar dibersihkan & dimuat ulang', '🖼️');
+      showToast('Cache avatar dibersihkan & dicoba ulang', '🖼️');
     }
 
     function getDefaultAvatarDataUri(name) {
@@ -642,68 +659,109 @@
       return String(str).replace(/["\\]/g, '\\$&');
     }
 
-    async function fetchRobloxAvatar(username) {
+    function parseDirectUserId(input) {
+      const raw = String(input || '').trim();
+      const m = raw.match(/^(?:id[:\s]*|user(?:id)?[:\s]*)(\d{4,15})$/i);
+      return m ? m[1] : null;
+    }
+
+    function applyAvatarToDom(key, imgUrl) {
+      if (!imgUrl) return;
+      avatarCache[key] = imgUrl;
+      saveAvatarCache();
+      document.querySelectorAll(`img[data-roblox-user="${cssEscape(key)}"]`).forEach(img => {
+        img.src = imgUrl;
+      });
+      players.forEach(p => {
+        if (p.name.toLowerCase() === key) p.avatarUrl = imgUrl;
+      });
+      scheduleSaveState();
+    }
+
+    async function fetchHeadshotByUserId(userId) {
+      const endpoints = [
+        `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${encodeURIComponent(userId)}&size=150x150&format=Png&isCircular=false`,
+        `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${encodeURIComponent(userId)}&size=150x150&format=Png&isCircular=false`
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetchWithTimeout(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const imgUrl = data?.data?.[0]?.imageUrl;
+          if (imgUrl) return imgUrl;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function resolveUserIdByName(clean, key) {
+      try {
+        const res = await fetchWithTimeout(`https://users.roproxy.com/v1/usernames/users`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usernames: [clean], excludeBannedUsers: false })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.data?.[0]?.id) return data.data[0].id;
+        }
+      } catch (e) {}
+
+      const searchHosts = ['https://users.roproxy.com', 'https://users.roblox.com'];
+      for (const host of searchHosts) {
+        try {
+          const sRes = await fetchWithTimeout(`${host}/v1/users/search?keyword=${encodeURIComponent(clean)}&limit=10`);
+          if (!sRes.ok) continue;
+          const sData = await sRes.json();
+          const list = Array.isArray(sData?.data) ? sData.data : [];
+          const exact = list.find(u =>
+            (u.name && u.name.toLowerCase() === key) ||
+            (u.displayName && u.displayName.toLowerCase() === key)
+          );
+          if (exact?.id) return exact.id;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function enqueueAvatarFetch(username) {
       const clean = String(username || '').trim().replace(/^@/, '');
       const key = clean.toLowerCase();
       if (!clean || avatarCache[key] || avatarInFlight.has(key)) return;
       avatarInFlight.add(key);
+      avatarQueue.push({ clean, key });
+      drainAvatarQueue();
+    }
 
-      try {
-        let userId = null;
-
-        try {
-          const res = await fetchWithTimeout(`https://users.roproxy.com/v1/usernames/users`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usernames: [clean], excludeBannedUsers: false })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.data?.[0]?.id) userId = data.data[0].id;
-          }
-        } catch (e) {}
-
-        if (!userId) {
+    function drainAvatarQueue() {
+      while (activeAvatarWorkers < MAX_AVATAR_WORKERS && avatarQueue.length > 0) {
+        const item = avatarQueue.shift();
+        activeAvatarWorkers++;
+        (async () => {
           try {
-            const sRes = await fetchWithTimeout(`https://users.roproxy.com/v1/users/search?keyword=${encodeURIComponent(clean)}&limit=10`);
-            if (sRes.ok) {
-              const sData = await sRes.json();
-              const list = Array.isArray(sData?.data) ? sData.data : [];
-              const exact = list.find(u =>
-                (u.name && u.name.toLowerCase() === key) ||
-                (u.displayName && u.displayName.toLowerCase() === key)
-              );
-              if (exact?.id) userId = exact.id;
+            const directId = parseDirectUserId(item.clean);
+            if (directId) {
+              const imgUrl = await fetchHeadshotByUserId(directId);
+              if (imgUrl) applyAvatarToDom(item.key, imgUrl);
+              return;
             }
-          } catch (e) {}
-        }
-
-        if (!userId) return;
-
-        const thumbUrl = `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`;
-        const tRes = await fetchWithTimeout(thumbUrl);
-        if (tRes.ok) {
-          const tData = await tRes.json();
-          const imgUrl = tData?.data?.[0]?.imageUrl;
-          if (imgUrl) {
-            avatarCache[key] = imgUrl;
-            saveAvatarCache();
-            document.querySelectorAll(`img[data-roblox-user="${cssEscape(key)}"]`).forEach(img => {
-              img.src = imgUrl;
-            });
-            const p = players.find(item => item.name.toLowerCase() === key);
-            if (p) { p.avatarUrl = imgUrl; saveState(); }
+            const userId = await resolveUserIdByName(item.clean, item.key);
+            if (!userId) return;
+            const imgUrl = await fetchHeadshotByUserId(userId);
+            if (imgUrl) applyAvatarToDom(item.key, imgUrl);
+          } catch (e) {
+          } finally {
+            avatarInFlight.delete(item.key);
+            activeAvatarWorkers--;
+            drainAvatarQueue();
           }
-        }
-      } catch (e) {
-      } finally {
-        avatarInFlight.delete(key);
+        })();
       }
     }
 
-    function hydrateAllAvatars() {
-      players.forEach(p => { if (p.name) fetchRobloxAvatar(p.name); });
-    }
+    function fetchRobloxAvatar(username) { enqueueAvatarFetch(username); }
+    function hydrateAllAvatars() { players.forEach(p => { if (p.name) enqueueAvatarFetch(p.name); }); }
 
     document.addEventListener('DOMContentLoaded', () => {
       loadAvatarCache();
@@ -742,9 +800,19 @@
       } catch (e) {}
     }
 
+    function scheduleSaveState() {
+      if (saveStateTimer) clearTimeout(saveStateTimer);
+      saveStateTimer = setTimeout(saveState, 400);
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const keys = [STORAGE_KEY, ...LEGACY_STATE_KEYS];
+        let raw = null;
+        for (const k of keys) {
+          raw = localStorage.getItem(k);
+          if (raw) break;
+        }
         if (!raw) return;
         const data = JSON.parse(raw);
         if (Array.isArray(data.players)) {
@@ -1298,11 +1366,21 @@
       }).join('');
     }
 
-    function openWhatsAppWithText(text) {
+    function copyTextToClipboard(text, label = 'Teks') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(`${label} disalin!`, '📋'))
+          .catch(() => showFallbackCopy(text));
+        return;
+      }
+      showFallbackCopy(text);
+    }
+
+    function openWhatsAppWithText(text, fallbackLabel = 'Rekap') {
       const encoded = encodeURIComponent(text);
       if (encoded.length > 3500) {
-        copyRecap();
-        showToast('Teks terlalu panjang untuk URL WA — sudah disalin, tinggal paste!', '📋');
+        copyTextToClipboard(text, fallbackLabel);
+        showToast(`${fallbackLabel} terlalu panjang untuk URL WA — sudah disalin, tinggal paste!`, '📋');
         return;
       }
       const waUrl = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? `https://wa.me/?text=${encoded}` : `https://api.whatsapp.com/send?text=${encoded}`;
@@ -1314,7 +1392,7 @@
       return [`🎣 *${eventInfo.title}* 🎣`, `━━━━━━━━━━━━━━━━━━━━`, `💵 Biaya: *${eventInfo.fee}*`, `⏰ Start: *${eventInfo.startTimeText}*`, `⏱️ Durasi: *${eventInfo.durationMinutes} Menit*`, `🌍 Map: *${eventInfo.mapName}*`, `👥 ADD Host: *${eventInfo.hostAdd}*`, `🏆 Total Hadiah: *${eventInfo.totalPrize}*`, `━━━━━━━━━━━━━━━━━━━━`, `📋 *Rules:* ${eventInfo.rulesSummary}`, `🎯 *Aturan Poin:* ${eventInfo.pointRulesText}`, `🏅 *Reward:* ${eventInfo.rewardDetailText}`, `━━━━━━━━━━━━━━━━━━━━`, `👥 *Slot Terisi:* ${players.length} Peserta`, `_Powered by AZC Galtam Dashboard_`].join('\n');
     }
 
-    function shareEventInfoToWA(e) { if (e) e.preventDefault(); openWhatsAppWithText(buildEventInfoText()); }
+    function shareEventInfoToWA(e) { if (e) e.preventDefault(); openWhatsAppWithText(buildEventInfoText(), 'Info turnamen'); }
 
     function buildRecapText() {
       const sorted = [...players].sort((a, b) => b.points - a.points);
@@ -1331,11 +1409,11 @@
       return lines.join('\n');
     }
 
-    function copyRecap() { const text = buildRecapText(); if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(() => showToast('Rekap disalin!', '📋')).catch(() => showFallbackCopy(text)); return; } showFallbackCopy(text); }
+    function copyRecap() { copyTextToClipboard(buildRecapText(), 'Rekap'); }
     function showFallbackCopy(text) { document.getElementById('fallbackCopyText').value = text; const m = document.getElementById('copyFallbackModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeCopyFallbackModal() { const m = document.getElementById('copyFallbackModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function selectAndCopyFallback() { const ta = document.getElementById('fallbackCopyText'); ta.focus(); ta.select(); try { document.execCommand('copy'); showToast('Berhasil disalin!', '📋'); } catch (e) {} }
-    function shareToWhatsApp(e) { if (e) e.preventDefault(); openWhatsAppWithText(buildRecapText()); }
+    function shareToWhatsApp(e) { if (e) e.preventDefault(); openWhatsAppWithText(buildRecapText(), 'Rekap'); }
   </script>
 </body>
 </html>

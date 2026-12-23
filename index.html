@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZC Galtam Dashboard - Tournament Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060913;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(139, 92, 246, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(6, 182, 212, 0.12), transparent 38%);
+      color: #f1f5f9;
+    }
+    .font-brand { font-family: 'Orbitron', sans-serif; letter-spacing: 0.04em; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d1a; }
+    ::-webkit-scrollbar-thumb { background: #26314d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4b75; }
+
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(244, 63, 94, 0.85); box-shadow: 0 0 18px rgba(244, 63, 94, 0.25); }
+      50% { border-color: rgba(244, 63, 94, 0.25); box-shadow: none; }
+    }
+    .timer-urgent { animation: pulse-border 1s infinite; }
+
+    @keyframes centerBannerPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.84); }
+      14% { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+      22% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -54%) scale(0.96); }
+    }
+    .center-point-banner {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 90;
+      pointer-events: none;
+      width: calc(100vw - 2rem);
+      max-width: 360px;
+      animation: centerBannerPop 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .banner-plus {
+      background: linear-gradient(135deg, #22c55e 0%, #10b981 48%, #06b6d4 100%);
+      box-shadow: 0 18px 45px rgba(16, 185, 129, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.92);
+    }
+    .banner-minus {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 52%, #f97316 100%);
+      box-shadow: 0 18px 45px rgba(244, 63, 94, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.92);
+    }
+    .event-banner-card {
+      background: linear-gradient(135deg, #1d9bf0 0%, #4f46e5 52%, #9333ea 100%);
+      box-shadow: 0 16px 40px rgba(79, 70, 229, 0.35);
+    }
+    .player-row-wrapper { position: relative; }
+    .ava-ring {
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55), 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+  <div id="centerBannerContainer"></div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0e1529] border border-purple-500/40 text-white text-xs sm:text-sm font-semibold shadow-2xl shadow-purple-950/50 transition-all max-w-[calc(100vw-2.5rem)]">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Berhasil!</span>
+  </div>
+
+  <header class="sticky top-0 z-30 bg-[#060913]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/25 text-xl border border-white/10">🎣</div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-brand font-extrabold text-sm sm:text-lg tracking-wider text-white uppercase">
+              <span class="bg-gradient-to-r from-purple-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">AZC</span> GALTAM DASHBOARD
+            </h1>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">🟢 LIVE SYNC</span>
+          </div>
+          <p class="text-xs text-slate-400">Tournament Leaderboard, Roblox Avatar & Gear Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openAddPlayerModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 active:scale-95 text-white text-xs sm:text-sm font-bold transition shadow-md shadow-purple-950/60 cursor-pointer">
+          <span>➕ Tambah Peserta</span>
+        </button>
+        <button type="button" onclick="openBulkModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111933] hover:bg-[#192447] border border-purple-500/40 active:scale-95 text-cyan-300 text-xs sm:text-sm font-bold transition cursor-pointer shadow-sm shadow-purple-500/10">
+          <span>📋 Paste Broadcast WA</span>
+        </button>
+        <button type="button" onclick="copyRecap()" id="btnCopy" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0e1529] hover:bg-slate-800 border border-slate-700/80 active:scale-95 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <span>📄 Salin</span>
+        </button>
+        <a href="https://api.whatsapp.com/send" onclick="shareToWhatsApp(event)" id="btnShareWA" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-semibold transition shadow-md shadow-emerald-950/50 cursor-pointer">
+          <span>💬 Share WA</span>
+        </a>
+        <button type="button" onclick="confirmResetAll()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0e1529] hover:bg-rose-950/80 hover:text-rose-400 hover:border-rose-800/60 border border-slate-700/80 text-slate-300 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Hapus semua data sesi">
+          <span>🗑️ Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <div class="lg:col-span-5 space-y-5">
+      <section class="bg-[#0b1122]/95 border border-purple-500/30 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold tracking-wider text-slate-200 uppercase">
+            <span>🎣</span>
+            <span id="evtHeaderTag">FISH IT • GALATAMA</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="shareEventInfoToWA(event)" title="Share Info Turnamen ke WhatsApp" class="px-2.5 py-1 rounded-full bg-emerald-600/20 hover:bg-emerald-600 hover:text-white border border-emerald-500/40 text-[11px] font-bold text-emerald-300 cursor-pointer transition">
+              📤 Share Info
+            </button>
+            <button type="button" onclick="openEditEventModal()" title="Edit Info Turnamen" class="px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-cyan-300 cursor-pointer transition">
+              ✏️ Edit Info
+            </button>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-[11px] tracking-wider shadow-md shadow-emerald-500/30">
+              <span class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+              LIVE
+            </span>
+          </div>
+        </div>
+
+        <div class="event-banner-card rounded-2xl p-4 sm:p-5 text-center text-white relative overflow-hidden border border-white/15">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[10px] sm:text-xs font-extrabold tracking-wider uppercase mb-3 border border-white/20">
+            <span>✨</span>
+            <span id="evtBadgeText">GALATAMA SPESIAL • FREE ENTRY</span>
+          </div>
+
+          <h2 id="evtTitle" class="font-brand font-black text-xl sm:text-2xl leading-tight tracking-wide uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.25)]">
+            GALATAMA SISYPHUS BY AZC
+          </h2>
+
+          <p id="evtRulesLine" class="text-[11px] sm:text-xs font-semibold text-white/90 mt-2 tracking-wide">
+            60 Menit • Manual Only • No Script • Mancing Baris
+          </p>
+
+          <div class="mt-4 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-3 flex items-center justify-between gap-2 text-left">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-white/75">START DALAM</p>
+              <p id="evtStartCountdown" class="font-mono-num text-xl sm:text-2xl font-black tracking-tight text-white mt-0.5">--:--:--</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-white/75">HARI INI</p>
+              <p id="evtStartTime" class="font-mono-num text-base sm:text-lg font-extrabold text-white leading-tight">17.00 WIB</p>
+              <p class="text-[10px] sm:text-[11px] font-bold text-cyan-200 uppercase mt-0.5">MAP: <span id="evtMap">PATUNG SISYPHUS</span></p>
+            </div>
+          </div>
+
+          <div class="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500 text-white font-extrabold text-[11px] tracking-wider uppercase shadow-lg shadow-rose-900/40">
+            <span class="w-2 h-2 rounded-full bg-rose-200 animate-pulse"></span>
+            LIVE LEADERBOARD AKTIF
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <div class="bg-[#121a33]/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+            <div class="text-base mb-1">💵</div>
+            <div id="evtFee" class="font-mono-num font-extrabold text-xs sm:text-sm text-white truncate">FREE</div>
+            <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">BIAYA</div>
+          </div>
+          <div class="bg-[#121a33]/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+            <div class="text-base mb-1">⏱️</div>
+            <div id="evtDurationCard" class="font-mono-num font-extrabold text-xs sm:text-sm text-white">60'</div>
+            <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">DURASI</div>
+          </div>
+          <div class="bg-[#121a33]/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+            <div class="text-base mb-1">👥</div>
+            <div id="evtParticipantCard" class="font-mono-num font-extrabold text-xs sm:text-sm text-cyan-400">0</div>
+            <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">PESERTA</div>
+          </div>
+          <div class="bg-[#121a33]/90 border border-slate-800 rounded-2xl p-2.5 text-center">
+            <div class="text-base mb-1">🏆</div>
+            <div id="evtPrizeCard" class="font-mono-num font-extrabold text-xs sm:text-sm text-amber-400 truncate">125K</div>
+            <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">TOTAL HADIAH</div>
+          </div>
+        </div>
+
+        <div class="bg-amber-400 text-slate-950 rounded-2xl px-3.5 py-2.5 text-center font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 flex flex-wrap items-center justify-center gap-1.5">
+          <span>👥 ADD : <span id="evtHostAdd" class="underline decoration-slate-950/40">L1ghtin9Mcqueen</span></span>
+          <span>•</span>
+          <span>📍 Kumpul di <span id="evtGatherPoint">Patung Sisyphus</span></span>
+        </div>
+
+        <div id="evtExtraDetails" class="bg-[#070b17] border border-slate-800/90 rounded-xl p-3 text-[11px] text-slate-300 space-y-1.5">
+          <div class="flex items-start gap-1.5">
+            <span class="text-cyan-400 font-bold shrink-0">🎯 Poin:</span>
+            <span id="evtPointRulesText" class="text-slate-300">Secret: 2 Poin • Big: 1 Poin • Shiny: 1 Poin • Mutasi: 1 Poin</span>
+          </div>
+          <div class="flex items-start gap-1.5">
+            <span class="text-amber-400 font-bold shrink-0">🏅 Reward:</span>
+            <span id="evtRewardDetailText" class="text-slate-300">Juara 1: 75K • Juara 2: 25K • Juara 3: 15K • Juara 4: 10K</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="timerCard" class="bg-[#0b1122]/95 border border-slate-800/90 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+        <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-purple-500 via-cyan-400 to-emerald-400 opacity-70"></div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-base">⏱️</span>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Timer Sesi Galtam</h2>
+          </div>
+          <span id="timerStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">STANDBY</span>
+        </div>
+
+        <div class="bg-[#060913] border border-slate-800/90 rounded-xl py-3.5 px-3 text-center mb-3.5">
+          <div id="timerDisplay" class="font-mono-num text-4xl sm:text-5xl font-extrabold tracking-tight text-white select-none">60:00</div>
+          <p id="timerSubtext" class="text-[11px] text-slate-400 mt-1">Durasi Sesi: 60 Menit</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-3.5">
+          <button type="button" id="btnStart" onclick="startTimer()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+            ▶ <span id="btnStartLabel">Mulai</span>
+          </button>
+          <button type="button" id="btnPause" onclick="pauseTimer()" disabled class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-bold text-xs sm:text-sm transition cursor-pointer">
+            ⏸ Pause
+          </button>
+          <button type="button" id="btnResetTimer" onclick="resetTimer()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer">
+            🔄 Reset
+          </button>
+        </div>
+
+        <div class="space-y-2.5 pt-3 border-t border-slate-800/80">
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="setDuration(30)" class="py-1.5 rounded-lg bg-[#101830] hover:bg-purple-500/20 hover:text-purple-300 border border-slate-700/80 text-xs font-semibold text-slate-300 cursor-pointer transition">30m</button>
+            <button type="button" onclick="setDuration(45)" class="py-1.5 rounded-lg bg-[#101830] hover:bg-purple-500/20 hover:text-purple-300 border border-slate-700/80 text-xs font-semibold text-slate-300 cursor-pointer transition">45m</button>
+            <button type="button" onclick="setDuration(60)" class="py-1.5 rounded-lg bg-[#101830] hover:bg-purple-500/20 hover:text-purple-300 border border-slate-700/80 text-xs font-semibold text-slate-300 cursor-pointer transition">60m</button>
+            <button type="button" onclick="setDuration(90)" class="py-1.5 rounded-lg bg-[#101830] hover:bg-purple-500/20 hover:text-purple-300 border border-slate-700/80 text-xs font-semibold text-slate-300 cursor-pointer transition">90m</button>
+            <button type="button" onclick="setDuration(120)" class="py-1.5 rounded-lg bg-[#101830] hover:bg-purple-500/20 hover:text-purple-300 border border-slate-700/80 text-xs font-semibold text-slate-300 cursor-pointer transition">120m</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input type="number" id="customMinutes" min="1" max="600" placeholder="Menit custom..." class="w-full bg-[#060913] border border-slate-800 focus:border-cyan-500 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none">
+            <button type="button" onclick="applyCustomDuration()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 whitespace-nowrap cursor-pointer">Set</button>
+          </div>
+
+          <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+            <input type="checkbox" id="lockOnFinish" class="w-4 h-4 rounded bg-[#060913] border-slate-700 text-cyan-500">
+            <span class="text-xs text-slate-400">Kunci perubahan poin saat waktu habis</span>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <div class="lg:col-span-7 space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-[#0b1122]/95 border border-purple-500/25 rounded-2xl p-3.5 shadow-lg">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-purple-300/80">Total Peserta</p>
+          <p id="statTotalPlayers" class="font-mono-num text-xl sm:text-2xl font-extrabold text-white mt-1">0</p>
+        </div>
+        <div class="bg-[#0b1122]/95 border border-cyan-500/25 rounded-2xl p-3.5 shadow-lg">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300/80">Total Poin</p>
+          <p id="statTotalPoints" class="font-mono-num text-xl sm:text-2xl font-extrabold text-cyan-400 mt-1">0</p>
+        </div>
+        <div class="bg-[#0b1122]/95 border border-emerald-500/25 rounded-2xl p-3.5 shadow-lg">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/80">Paid (P)</p>
+          <p id="statPaidCount" class="font-mono-num text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="bg-[#0b1122]/95 border border-rose-500/25 rounded-2xl p-3.5 shadow-lg">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-300/80">Unpaid (UN)</p>
+          <p id="statUnpaidCount" class="font-mono-num text-xl sm:text-2xl font-extrabold text-rose-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <section class="bg-[#0b1122]/95 border border-cyan-500/30 rounded-2xl p-3.5 sm:p-4 shadow-xl">
+        <form onsubmit="handleQuickAddPlayer(event)" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="quickRealNameInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nama Peserta</label>
+              <input type="text" id="quickRealNameInput" autocomplete="off" placeholder="Contoh: Budi / @budi" class="w-full bg-[#060913] border border-slate-700 focus:border-purple-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="quickNameInput" class="block text-[10px] font-bold uppercase tracking-wider text-cyan-300/90 mb-1">Username / Display Name Roblox <span class="text-rose-400">*</span></label>
+              <input type="text" id="quickNameInput" list="existingPlayersList" required autocomplete="off" placeholder="Contoh: KingAngler99" class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label for="quickRodInput" class="block text-[10px] font-bold uppercase tracking-wider text-sky-300/80 mb-1">🎣 Rod</label>
+              <input type="text" id="quickRodInput" autocomplete="off" placeholder="Contoh: Ghostfinn" class="w-full bg-[#060913] border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="quickClashInput" class="block text-[10px] font-bold uppercase tracking-wider text-fuchsia-300/80 mb-1">⚡ Clashes / Enchant</label>
+              <input type="text" id="quickClashInput" autocomplete="off" placeholder="Contoh: Secret Hunter" class="w-full bg-[#060913] border border-slate-700 focus:border-fuchsia-400 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="quickPetInput" class="block text-[10px] font-bold uppercase tracking-wider text-amber-300/80 mb-1">🐾 Pet</label>
+              <input type="text" id="quickPetInput" autocomplete="off" placeholder="Contoh: Kraken Pet" class="w-full bg-[#060913] border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <input type="number" id="quickPointInput" min="0" step="any" placeholder="Poin Awal (0)" class="w-28 sm:w-32 bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono-num font-bold text-cyan-400 placeholder-slate-500 focus:outline-none" title="Poin Awal">
+            <select id="quickPayInput" class="bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-200 focus:outline-none" title="Status Bayar">
+              <option value="P">P (Paid)</option>
+              <option value="UN">UN (Unpaid)</option>
+            </select>
+            <button type="submit" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 active:scale-95 text-white font-extrabold text-xs sm:text-sm whitespace-nowrap transition shadow-md shadow-cyan-500/20 cursor-pointer">
+              ➕ Tambah Peserta
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="bg-[#0b1122]/95 border border-slate-800/90 rounded-2xl shadow-xl overflow-hidden">
+        <div class="p-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                <span>🏆</span> Klasemen Live Galtam
+              </h2>
+              <span id="sortPendingBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">⏳ Auto-sort 10d...</span>
+              <span id="lockBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">🔒 TERKUNCI</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Avatar Roblox (exact username/display name) • Auto-sort 10 detik.</p>
+          </div>
+          <div class="flex items-center gap-2 sm:w-auto">
+            <button type="button" onclick="clearAvatarCache()" title="Bersihkan cache foto avatar" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-300 cursor-pointer whitespace-nowrap">
+              🖼️ Clear Ava
+            </button>
+            <input type="text" id="searchPlayer" oninput="renderLeaderboard()" placeholder="🔍 Cari nama / rod / pet..." class="w-full sm:w-48 bg-[#060913] border border-slate-800 focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#060913]/80 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-2 sm:px-3 w-11 text-center">Rank</th>
+                <th class="py-3 px-2 sm:px-3">Peserta & Gear</th>
+                <th class="py-3 px-2 sm:px-3 text-center w-14">PAY</th>
+                <th class="py-3 px-2 sm:px-3 text-right">Point</th>
+                <th class="py-3 px-2 sm:px-3 text-center">Poin</th>
+                <th class="py-3 px-2 sm:px-3 text-right w-20">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center mx-auto mb-3 text-2xl">🐟</div>
+          <h3 class="text-sm font-bold text-slate-200">Menunggu peserta atau data tangkapan masuk...</h3>
+          <p class="text-xs text-slate-400 max-w-md mx-auto mt-1">Isi Username/Display Name di atas, klik "Paste Broadcast WA", atau aktifkan skrip webhook Roblox ke Supabase.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="pointPopupModal" onclick="if(event.target===this) closePointPopup()" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/85 backdrop-blur-sm p-4">
+    <div class="bg-[#0d1428] border border-purple-500/40 rounded-2xl max-w-sm w-full p-5 shadow-2xl shadow-purple-950/60">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5 min-w-0 pr-2">
+          <img id="pointPopupAva" src="" alt="" class="w-10 h-10 rounded-full object-cover bg-slate-800 ava-ring shrink-0 hidden">
+          <div class="min-w-0">
+            <span id="pointPopupBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">TAMBAH POIN</span>
+            <h3 id="pointPopupTitle" class="text-base font-extrabold text-white mt-1 truncate">Display Name</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closePointPopup()" class="w-8 h-8 shrink-0 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <p id="pointPopupSubtitle" class="text-xs text-slate-400 mb-4">Pilih jumlah poin yang akan ditambahkan:</p>
+
+      <div class="grid grid-cols-5 gap-2 mb-3">
+        <button type="button" data-step="1" onclick="confirmPointStep(1)" class="point-step-btn py-3.5 rounded-xl font-mono-num font-extrabold text-lg transition active:scale-95 cursor-pointer">1</button>
+        <button type="button" data-step="2" onclick="confirmPointStep(2)" class="point-step-btn py-3.5 rounded-xl font-mono-num font-extrabold text-lg transition active:scale-95 cursor-pointer">2</button>
+        <button type="button" data-step="3" onclick="confirmPointStep(3)" class="point-step-btn py-3.5 rounded-xl font-mono-num font-extrabold text-lg transition active:scale-95 cursor-pointer">3</button>
+        <button type="button" data-step="4" onclick="confirmPointStep(4)" class="point-step-btn py-3.5 rounded-xl font-mono-num font-extrabold text-lg transition active:scale-95 cursor-pointer">4</button>
+        <button type="button" data-step="5" onclick="confirmPointStep(5)" class="point-step-btn py-3.5 rounded-xl font-mono-num font-extrabold text-lg transition active:scale-95 cursor-pointer">5</button>
+      </div>
+
+      <button type="button" onclick="closePointPopup()" class="w-full py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-bold text-slate-300 transition cursor-pointer">
+        Batal
+      </button>
+    </div>
+  </div>
+
+  <div id="addPlayerModal" onclick="if(event.target===this) closeAddPlayerModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/85 backdrop-blur-sm p-4">
+    <div class="bg-[#0d1428] border border-cyan-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl shadow-cyan-950/50 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎮</span>
+          <h3 id="playerModalTitle" class="text-base font-extrabold text-white">Tambah / Update Peserta</h3>
+        </div>
+        <button type="button" onclick="closeAddPlayerModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form id="playerForm" onsubmit="handlePlayerSubmit(event)" class="space-y-3.5">
+        <input type="hidden" id="editingPlayerId" value="">
+        <div>
+          <label for="realNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Nama Peserta</label>
+          <input type="text" id="realNameInput" autocomplete="off" placeholder="Contoh: Budi / @budi" class="w-full bg-[#060913] border border-slate-700 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label for="displayNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Username / Display Name Roblox <span class="text-rose-400">*</span></label>
+          <input type="text" id="displayNameInput" list="existingPlayersList" required autocomplete="off" placeholder="Contoh: KingAngler99" class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none">
+          <datalist id="existingPlayersList"></datalist>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="rodInput" class="block text-[11px] font-semibold text-sky-300 mb-1">🎣 Rod</label>
+            <input type="text" id="rodInput" autocomplete="off" placeholder="Ghostfinn" class="w-full bg-[#060913] border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="clashInput" class="block text-[11px] font-semibold text-fuchsia-300 mb-1">⚡ Clashes</label>
+            <input type="text" id="clashInput" autocomplete="off" placeholder="Secret Hunter" class="w-full bg-[#060913] border border-slate-700 focus:border-fuchsia-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="petInput" class="block text-[11px] font-semibold text-amber-300 mb-1">🐾 Pet</label>
+            <input type="text" id="petInput" autocomplete="off" placeholder="Kraken Pet" class="w-full bg-[#060913] border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="pointInput" class="block text-xs font-semibold text-slate-300 mb-1">Point <span class="text-rose-400">*</span></label>
+            <input type="number" id="pointInput" min="0" step="any" value="0" required class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-sm font-mono-num font-bold text-cyan-400 focus:outline-none">
+          </div>
+          <div>
+            <label for="payStatusInput" class="block text-xs font-semibold text-slate-300 mb-1">Status Pembayaran</label>
+            <select id="payStatusInput" class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none">
+              <option value="UN">UN (Unpaid)</option>
+              <option value="P">P (Paid)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="modeWrapper">
+          <label for="modeInput" class="block text-xs font-semibold text-slate-300 mb-1">Jika Nama Sudah Terdaftar</label>
+          <select id="modeInput" class="w-full bg-[#060913] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-slate-200 focus:outline-none">
+            <option value="add">+ Tambahkan Poin</option>
+            <option value="set">= Timpa / Set Poin</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="button" onclick="closeAddPlayerModal()" class="w-1/3 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-300 transition cursor-pointer">
+            Batal
+          </button>
+          <button type="submit" id="btnSubmitPlayer" class="w-2/3 py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-extrabold text-xs sm:text-sm transition shadow-lg shadow-cyan-500/20 cursor-pointer">
+            Simpan Peserta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="bulkModal" onclick="if(event.target===this) closeBulkModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/85 backdrop-blur-sm p-4">
+    <div class="bg-[#0d1428] border border-purple-500/40 rounded-2xl max-w-xl w-full p-5 shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white">📋 Paste Broadcast WA Lengkap</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Otomatis memisahkan Info Turnamen ke Poster serta Nama & Username ke Klasemen!</p>
+        </div>
+        <button type="button" onclick="closeBulkModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <textarea id="bulkTextarea" rows="11" placeholder="Paste seluruh teks broadcast WA di sini (dari judul sampai list peserta 1-20)..." class="w-full bg-[#060913] border border-slate-700 focus:border-purple-500 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-600 font-mono focus:outline-none"></textarea>
+      <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-800">
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input type="checkbox" id="replaceExistingList" class="w-4 h-4 rounded bg-[#060913] border-slate-700 text-purple-500">
+          <span>Ganti list peserta lama</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeBulkModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">Batal</button>
+          <button type="button" onclick="processBulkImport()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-xs font-extrabold text-white cursor-pointer">Proses & Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="editEventModal" onclick="if(event.target===this) closeEditEventModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/85 backdrop-blur-sm p-4">
+    <div class="bg-[#0d1428] border border-cyan-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-white">✏️ Edit Info Poster Turnamen</h3>
+        <button type="button" onclick="closeEditEventModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveManualEventEdit(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Judul Turnamen</label>
+          <input type="text" id="editEvtTitle" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Jam Start (WIB)</label>
+            <input type="text" id="editEvtStartTime" placeholder="17.00 WIB" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Durasi (Menit)</label>
+            <input type="number" id="editEvtDuration" placeholder="60" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Map / Lokasi</label>
+            <input type="text" id="editEvtMap" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">ADD Host Roblox</label>
+            <input type="text" id="editEvtHost" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Biaya (Fee)</label>
+            <input type="text" id="editEvtFee" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Total Hadiah</label>
+            <input type="text" id="editEvtPrize" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Ringkasan Rules</label>
+          <input type="text" id="editEvtRules" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Aturan Poin</label>
+          <input type="text" id="editEvtPointRules" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1">Detail Reward Juara</label>
+          <input type="text" id="editEvtRewardDetail" class="w-full bg-[#060913] border border-slate-700 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditEventModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold cursor-pointer">Simpan Info</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="copyFallbackModal" onclick="if(event.target===this) closeCopyFallbackModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#060913]/85 backdrop-blur-sm p-4">
+    <div class="bg-[#0d1428] border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-extrabold text-white">📋 Salin Teks Manual</h3>
+        <button type="button" onclick="closeCopyFallbackModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <textarea id="fallbackCopyText" rows="8" readonly class="w-full bg-[#060913] border border-slate-700 rounded-xl p-3 text-xs text-slate-200 font-mono focus:outline-none"></textarea>
+      <div class="flex justify-end gap-2 mt-3">
+        <button type="button" onclick="selectAndCopyFallback()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white cursor-pointer">Pilih & Salin Teks</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://wstjzfdbyvwigccytote.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Ydp6TcVc5JGpr5m31UNDRw_UZR_KPqd";
+
+    const STORAGE_KEY = 'azc_galtam_state_live_v2';
+    const AVATAR_CACHE_KEY = 'azc_roblox_avatar_cache_v2';
+
+    let players = [];
+    let displayOrderIds = [];
+    let durationSeconds = 60 * 60;
+    let remainingSeconds = 60 * 60;
+    let targetTimestamp = null;
+    let timerInterval = null;
+    let timerStatus = 'STANDBY';
+    let lastCatchId = 0;
+    let leaderboardUpdateTimer = null;
+
+    let avatarCache = {};
+    const avatarInFlight = new Set();
+
+    let eventInfo = {
+      badge: "GALATAMA SPESIAL • FREE ENTRY",
+      title: "GALATAMA SISYPHUS BY AZC",
+      rulesSummary: "60 Menit • Manual Only • No Script • Mancing Baris",
+      startTimeText: "17.00 WIB",
+      startHour: 17,
+      startMinute: 0,
+      mapName: "PATUNG SISYPHUS",
+      gatherPoint: "Patung Sisyphus",
+      fee: "FREE",
+      durationMinutes: 60,
+      totalPrize: "125K",
+      hostAdd: "L1ghtin9Mcqueen",
+      pointRulesText: "Secret: 2 Poin • Big: 1 Poin • Shiny: 1 Poin • Mutasi: 1 Poin",
+      rewardDetailText: "Juara 1: 75K • Juara 2: 25K • Juara 3: 15K • Juara 4: 10K"
+    };
+
+    let activePointPlayerId = null;
+    let activePointOperation = 'add';
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(id));
+    }
+
+    function loadAvatarCache() {
+      try {
+        const raw = localStorage.getItem(AVATAR_CACHE_KEY);
+        if (raw) avatarCache = JSON.parse(raw) || {};
+      } catch (e) { avatarCache = {}; }
+    }
+
+    function saveAvatarCache() {
+      try { localStorage.setItem(AVATAR_CACHE_KEY, JSON.stringify(avatarCache)); } catch (e) {}
+    }
+
+    function clearAvatarCache() {
+      avatarCache = {};
+      saveAvatarCache();
+      players.forEach(p => { p.avatarUrl = ''; });
+      saveState();
+      renderLeaderboard();
+      hydrateAllAvatars();
+      showToast('Cache avatar dibersihkan & dimuat ulang', '🖼️');
+    }
+
+    function getDefaultAvatarDataUri(name) {
+      const initial = (String(name || '?').trim().charAt(0) || '?').toUpperCase();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="100" height="100" rx="50" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="44">${initial}</text></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function getAvatarUrl(username) {
+      const key = String(username || '').trim().toLowerCase();
+      if (!key) return getDefaultAvatarDataUri('?');
+      return avatarCache[key] || getDefaultAvatarDataUri(username);
+    }
+
+    function cssEscape(str) {
+      return String(str).replace(/["\\]/g, '\\$&');
+    }
+
+    async function fetchRobloxAvatar(username) {
+      const clean = String(username || '').trim().replace(/^@/, '');
+      const key = clean.toLowerCase();
+      if (!clean || avatarCache[key] || avatarInFlight.has(key)) return;
+      avatarInFlight.add(key);
+
+      try {
+        let userId = null;
+
+        try {
+          const res = await fetchWithTimeout(`https://users.roproxy.com/v1/usernames/users`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ usernames: [clean], excludeBannedUsers: false })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.data?.[0]?.id) userId = data.data[0].id;
+          }
+        } catch (e) {}
+
+        if (!userId) {
+          try {
+            const sRes = await fetchWithTimeout(`https://users.roproxy.com/v1/users/search?keyword=${encodeURIComponent(clean)}&limit=10`);
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              const list = Array.isArray(sData?.data) ? sData.data : [];
+              const exact = list.find(u =>
+                (u.name && u.name.toLowerCase() === key) ||
+                (u.displayName && u.displayName.toLowerCase() === key)
+              );
+              if (exact?.id) userId = exact.id;
+            }
+          } catch (e) {}
+        }
+
+        if (!userId) return;
+
+        const thumbUrl = `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`;
+        const tRes = await fetchWithTimeout(thumbUrl);
+        if (tRes.ok) {
+          const tData = await tRes.json();
+          const imgUrl = tData?.data?.[0]?.imageUrl;
+          if (imgUrl) {
+            avatarCache[key] = imgUrl;
+            saveAvatarCache();
+            document.querySelectorAll(`img[data-roblox-user="${cssEscape(key)}"]`).forEach(img => {
+              img.src = imgUrl;
+            });
+            const p = players.find(item => item.name.toLowerCase() === key);
+            if (p) { p.avatarUrl = imgUrl; saveState(); }
+          }
+        }
+      } catch (e) {
+      } finally {
+        avatarInFlight.delete(key);
+      }
+    }
+
+    function hydrateAllAvatars() {
+      players.forEach(p => { if (p.name) fetchRobloxAvatar(p.name); });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAvatarCache();
+      loadState();
+      syncDisplayOrder(displayOrderIds.length === 0);
+      syncTimerWithTimestamp();
+      renderEventCard();
+      renderTimer();
+      renderLeaderboard();
+      hydrateAllAvatars();
+      updateStartCountdown();
+      setInterval(updateStartCountdown, 1000);
+      fetchSupabaseCatches();
+      setInterval(fetchSupabaseCatches, 3500);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncTimerWithTimestamp();
+    });
+
+    window.addEventListener('focus', () => { syncTimerWithTimestamp(); });
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          players,
+          displayOrderIds,
+          eventInfo,
+          durationSeconds,
+          remainingSeconds,
+          targetTimestamp,
+          timerStatus,
+          lastCatchId,
+          lockOnFinish: document.getElementById('lockOnFinish').checked
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.players)) {
+          players = data.players.map(p => ({
+            ...p,
+            realName: p.realName || '',
+            rod: p.rod || '',
+            clash: p.clash || '',
+            pet: p.pet || '',
+            avatarUrl: p.avatarUrl || '',
+            points: Math.max(0, Number(p.points) || 0),
+            paid: p.paid === true
+          }));
+          players.forEach(p => {
+            if (p.avatarUrl && p.name) avatarCache[p.name.toLowerCase()] = p.avatarUrl;
+          });
+        }
+        if (Array.isArray(data.displayOrderIds)) displayOrderIds = data.displayOrderIds;
+        if (data.eventInfo && typeof data.eventInfo === 'object') eventInfo = { ...eventInfo, ...data.eventInfo };
+        if (typeof data.durationSeconds === 'number') durationSeconds = data.durationSeconds;
+        if (typeof data.remainingSeconds === 'number') remainingSeconds = data.remainingSeconds;
+        if (typeof data.targetTimestamp === 'number') targetTimestamp = data.targetTimestamp;
+        if (typeof data.timerStatus === 'string') timerStatus = data.timerStatus;
+        if (typeof data.lastCatchId === 'number') lastCatchId = data.lastCatchId;
+        if (typeof data.lockOnFinish === 'boolean') document.getElementById('lockOnFinish').checked = data.lockOnFinish;
+      } catch (e) {}
+    }
+
+    function renderEventCard() {
+      document.getElementById('evtBadgeText').textContent = eventInfo.badge;
+      document.getElementById('evtTitle').textContent = eventInfo.title;
+      document.getElementById('evtRulesLine').textContent = eventInfo.rulesSummary;
+      document.getElementById('evtStartTime').textContent = eventInfo.startTimeText;
+      document.getElementById('evtMap').textContent = eventInfo.mapName;
+      document.getElementById('evtFee').textContent = eventInfo.fee;
+      document.getElementById('evtDurationCard').textContent = `${eventInfo.durationMinutes}'`;
+      document.getElementById('evtParticipantCard').textContent = players.length;
+      document.getElementById('evtPrizeCard').textContent = eventInfo.totalPrize;
+      document.getElementById('evtHostAdd').textContent = eventInfo.hostAdd;
+      document.getElementById('evtGatherPoint').textContent = eventInfo.gatherPoint;
+      document.getElementById('evtPointRulesText').textContent = eventInfo.pointRulesText;
+      document.getElementById('evtRewardDetailText').textContent = eventInfo.rewardDetailText;
+
+      const quickPay = document.getElementById('quickPayInput');
+      if (quickPay && players.length === 0) quickPay.value = eventInfo.fee === 'FREE' ? 'P' : 'UN';
+    }
+
+    function updateStartCountdown() {
+      const el = document.getElementById('evtStartCountdown');
+      if (!el) return;
+      if (timerStatus === 'RUNNING') { el.textContent = "SEDANG MAIN"; return; }
+      if (timerStatus === 'FINISHED') { el.textContent = "SELESAI"; return; }
+      const now = new Date();
+      const target = new Date(now);
+      target.setHours(eventInfo.startHour ?? 17, eventInfo.startMinute ?? 0, 0, 0);
+      const diffSec = Math.floor((target.getTime() - now.getTime()) / 1000);
+      if (diffSec <= 0) { el.textContent = "00:00:00"; return; }
+      const hrs = Math.floor(diffSec / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+      el.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function openEditEventModal() {
+      document.getElementById('editEvtTitle').value = eventInfo.title;
+      document.getElementById('editEvtStartTime').value = eventInfo.startTimeText;
+      document.getElementById('editEvtDuration').value = eventInfo.durationMinutes;
+      document.getElementById('editEvtMap').value = eventInfo.mapName;
+      document.getElementById('editEvtHost').value = eventInfo.hostAdd;
+      document.getElementById('editEvtFee').value = eventInfo.fee;
+      document.getElementById('editEvtPrize').value = eventInfo.totalPrize;
+      document.getElementById('editEvtRules').value = eventInfo.rulesSummary;
+      document.getElementById('editEvtPointRules').value = eventInfo.pointRulesText;
+      document.getElementById('editEvtRewardDetail').value = eventInfo.rewardDetailText;
+      const modal = document.getElementById('editEventModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeEditEventModal() {
+      const modal = document.getElementById('editEventModal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function saveManualEventEdit(e) {
+      e.preventDefault();
+      eventInfo.title = document.getElementById('editEvtTitle').value.trim() || eventInfo.title;
+      eventInfo.startTimeText = document.getElementById('editEvtStartTime').value.trim() || eventInfo.startTimeText;
+      const timeMatch = eventInfo.startTimeText.match(/(\d{1,2})[:.](\d{2})/);
+      if (timeMatch) { eventInfo.startHour = parseInt(timeMatch[1], 10); eventInfo.startMinute = parseInt(timeMatch[2], 10); }
+      const dur = parseInt(document.getElementById('editEvtDuration').value, 10);
+      if (dur > 0) { eventInfo.durationMinutes = dur; setDuration(dur); }
+      eventInfo.mapName = (document.getElementById('editEvtMap').value.trim() || eventInfo.mapName).toUpperCase();
+      eventInfo.gatherPoint = toTitleCase(eventInfo.mapName);
+      eventInfo.hostAdd = document.getElementById('editEvtHost').value.trim() || eventInfo.hostAdd;
+      eventInfo.fee = (document.getElementById('editEvtFee').value.trim() || eventInfo.fee).toUpperCase();
+      eventInfo.badge = `GALATAMA SPESIAL • ${eventInfo.fee === 'FREE' ? 'FREE ENTRY' : eventInfo.fee}`;
+      eventInfo.totalPrize = (document.getElementById('editEvtPrize').value.trim() || eventInfo.totalPrize).toUpperCase();
+      eventInfo.rulesSummary = document.getElementById('editEvtRules').value.trim() || eventInfo.rulesSummary;
+      eventInfo.pointRulesText = document.getElementById('editEvtPointRules').value.trim() || eventInfo.pointRulesText;
+      eventInfo.rewardDetailText = document.getElementById('editEvtRewardDetail').value.trim() || eventInfo.rewardDetailText;
+      saveState(); renderEventCard(); updateStartCountdown(); closeEditEventModal();
+      showToast('Info turnamen diperbarui!', '✅');
+    }
+
+    function toTitleCase(str) { return String(str).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); }
+
+    function parseBroadcastText(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const listStartIdx = lines.findIndex(l => /list\s*peserta/i.test(l));
+      const headerLines = listStartIdx >= 0 ? lines.slice(0, listStartIdx) : lines;
+      const participantLines = listStartIdx >= 0 ? lines.slice(listStartIdx + 1) : lines;
+
+      let parsedInfo = { ...eventInfo };
+      let foundEventHeader = false, pointRules = [], rewards = [], totalPrizeNumeric = 0, hasK = false, rulesChips = [];
+
+      headerLines.forEach((rawLine, idx) => {
+        const clean = rawLine.replace(/[\*_`~>]/g, '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
+        if (!clean) return;
+        if (idx === 0 || (/galatama/i.test(clean) && !foundEventHeader)) {
+          const titleClean = clean.replace(/^[^\w\d]+|[^\w\d]+$/g, '').trim();
+          if (titleClean.length >= 3) { parsedInfo.title = titleClean.toUpperCase(); foundEventHeader = true; }
+        }
+        if (/💵|\bfree\b|\bhtm\b|\bbiaya\b|\bentry\b/i.test(rawLine) && !/start|durasi|map|add|juara/i.test(clean)) {
+          const feeVal = clean.replace(/^[^\w\d]+/, '').replace(/^(htm|biaya|entry)\s*[:\-]?\s*/i, '').trim();
+          if (feeVal) { parsedInfo.fee = feeVal.toUpperCase(); parsedInfo.badge = `GALATAMA SPESIAL • ${parsedInfo.fee === 'FREE' ? 'FREE ENTRY' : parsedInfo.fee}`; }
+        }
+        const startMatch = clean.match(/start\s*[:\-]?\s*(\d{1,2}[:.]\d{2}\s*(?:wib|wita|wit)?)/i);
+        if (startMatch) {
+          parsedInfo.startTimeText = startMatch[1].toUpperCase();
+          const hm = parsedInfo.startTimeText.match(/(\d{1,2})[:.](\d{2})/);
+          if (hm) { parsedInfo.startHour = parseInt(hm[1], 10); parsedInfo.startMinute = parseInt(hm[2], 10); }
+        }
+        const durMatch = clean.match(/(?:durasi|waktu)\s*[:\-]?\s*(\d+)\s*menit/i);
+        if (durMatch) { const mins = parseInt(durMatch[1], 10); if (mins > 0) parsedInfo.durationMinutes = mins; }
+        const mapMatch = clean.match(/map\s*[:\-]?\s*(.+)/i);
+        if (mapMatch) { const mapVal = mapMatch[1].replace(/^[^\w\d]+/, '').trim(); if (mapVal) { parsedInfo.mapName = mapVal.toUpperCase(); parsedInfo.gatherPoint = toTitleCase(mapVal); } }
+        const addMatch = clean.match(/\badd\s*[:\-]?\s*([a-zA-Z0-9_]+)/i);
+        if (addMatch) parsedInfo.hostAdd = addMatch[1].trim();
+        if (/^[\-•]\s*/.test(clean)) {
+          const rItem = clean.replace(/^[\-•]\s*/, '').replace(/\(.*?\)/g, '').trim();
+          if (rItem && !/waktu\s*\d+/i.test(rItem) && rulesChips.length < 4) rulesChips.push(toTitleCase(rItem));
+        }
+        if (/:\s*\d+\s*poin/i.test(clean)) pointRules.push(toTitleCase(clean));
+        const rewardMatch = clean.match(/juara\s*\d+\s*[:\-]\s*(\d+(?:[.,]\d+)?)\s*(k|rb|ribu|jt|juta)?/i);
+        if (rewardMatch) {
+          rewards.push(toTitleCase(clean));
+          const num = parseFloat(rewardMatch[1].replace(',', '.'));
+          const unit = (rewardMatch[2] || '').toLowerCase();
+          if (!isNaN(num)) { totalPrizeNumeric += num; if (unit === 'k' || unit === 'rb' || unit === 'ribu') hasK = true; }
+        }
+      });
+
+      if (rulesChips.length > 0) parsedInfo.rulesSummary = `${parsedInfo.durationMinutes} Menit • ${rulesChips.slice(0, 3).join(' • ')}`;
+      if (pointRules.length > 0) parsedInfo.pointRulesText = pointRules.join(' • ');
+      if (rewards.length > 0) {
+        parsedInfo.rewardDetailText = rewards.join(' • ');
+        if (totalPrizeNumeric > 0) parsedInfo.totalPrize = `${totalPrizeNumeric}${hasK ? 'K' : ''}`;
+      }
+
+      const extractedPlayers = [];
+      participantLines.forEach(rawLine => {
+        const line = rawLine.replace(/[\u200b-\u200f\u2066-\u2069\u202a-\u202e\ufeff]/g, '').trim();
+        if (!line) return;
+        const hasNumberPrefix = /^\d+[\.\)\-:]\s*/.test(line);
+        if (listStartIdx < 0 && !hasNumberPrefix) return;
+        const cleaned = line.replace(/^\s*(?:\d+[\.\)\-:]\s*|[\-\*\•\>]\s*)/, '').trim();
+        if (!cleaned) return;
+        const isPaidLine = /\b(?:lunas|done|paid|ok)\b/i.test(cleaned);
+        let realName = '', displayName = cleaned;
+        const parenMatch = cleaned.match(/^(.+?)\s*[\(\[]([^\)\]]+)[\)\]]/);
+        const sepMatch = !parenMatch ? cleaned.match(/^(.+?)\s*(?:-|–|\/|\|)\s*([a-zA-Z0-9_]{3,})(?:\s|$)/) : null;
+        if (parenMatch) { realName = parenMatch[1].trim(); displayName = parenMatch[2].trim(); }
+        else if (sepMatch && !/^(?:lunas|done|paid|ok|siap)$/i.test(sepMatch[2])) { realName = sepMatch[1].trim(); displayName = sepMatch[2].trim(); }
+        else { displayName = cleaned.split(/\s*@/)[0].trim().split(/\s+(?:-|–|\||\(|\b(?:lunas|done|paid|ok|siap)\b)/i)[0].trim(); }
+        if (displayName.length >= 2) extractedPlayers.push({ realName, name: displayName, paid: isPaidLine || parsedInfo.fee === 'FREE' });
+      });
+
+      return { parsedInfo, extractedPlayers, hasEventHeader: foundEventHeader || listStartIdx >= 0 };
+    }
+
+    function openBulkModal() { const m = document.getElementById('bulkModal'); m.classList.remove('hidden'); m.classList.add('flex'); document.getElementById('bulkTextarea').focus(); }
+    function closeBulkModal() { const m = document.getElementById('bulkModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function processBulkImport() {
+      const raw = document.getElementById('bulkTextarea').value;
+      if (!raw.trim()) return;
+      const replaceOld = document.getElementById('replaceExistingList').checked;
+      const { parsedInfo, extractedPlayers, hasEventHeader } = parseBroadcastText(raw);
+      if (hasEventHeader) {
+        eventInfo = parsedInfo;
+        if (parsedInfo.durationMinutes > 0) { durationSeconds = parsedInfo.durationMinutes * 60; if (timerStatus === 'STANDBY') remainingSeconds = durationSeconds; }
+      }
+      if (replaceOld) { players = []; displayOrderIds = []; }
+      let addedCount = 0;
+      extractedPlayers.forEach(item => {
+        const exists = players.find(p => p.name.toLowerCase() === item.name.toLowerCase());
+        if (!exists) {
+          const newId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+          players.push({ id: newId, realName: item.realName || '', name: item.name, rod: '', clash: '', pet: '', points: 0, note: '', paid: item.paid });
+          displayOrderIds.push(newId); addedCount++; fetchRobloxAvatar(item.name);
+        } else if (item.realName && !exists.realName) exists.realName = item.realName;
+      });
+      document.getElementById('bulkTextarea').value = '';
+      closeBulkModal(); saveState(); renderEventCard(); updateStartCountdown(); renderTimer(); renderLeaderboard();
+      showToast(`Info Turnamen diperbarui & ${addedCount} peserta masuk!`, '📋');
+    }
+
+    function syncDisplayOrder(resort = false) {
+      if (resort || displayOrderIds.length === 0) { displayOrderIds = [...players].sort((a, b) => b.points - a.points).map(p => p.id); return; }
+      const existingSet = new Set(players.map(p => p.id));
+      displayOrderIds = displayOrderIds.filter(id => existingSet.has(id));
+      players.forEach(p => { if (!displayOrderIds.includes(p.id)) displayOrderIds.push(p.id); });
+    }
+
+    function scheduleLeaderboardSort(msg = "Poin diperbarui! Ranking otomatis diurutkan dalam 10 detik...") {
+      const sortBadge = document.getElementById('sortPendingBadge');
+      if (sortBadge) sortBadge.classList.remove('hidden');
+      showToast(msg, '⏳');
+      if (leaderboardUpdateTimer) clearTimeout(leaderboardUpdateTimer);
+      leaderboardUpdateTimer = setTimeout(() => {
+        syncDisplayOrder(true); saveState(); renderLeaderboard();
+        if (sortBadge) sortBadge.classList.add('hidden');
+        showToast('🏆 Ranking otomatis diperbarui!', '✅');
+      }, 10000);
+    }
+
+    function syncTimerWithTimestamp() {
+      if (timerStatus === 'RUNNING' && targetTimestamp) {
+        remainingSeconds = Math.max(0, Math.ceil((targetTimestamp - Date.now()) / 1000));
+        if (remainingSeconds <= 0) { remainingSeconds = 0; timerStatus = 'FINISHED'; clearInterval(timerInterval); showToast('Waktu sesi Galatama telah habis!', '⏰'); }
+        else if (!timerInterval) startTimerInterval();
+        renderTimer(); renderLeaderboard(); saveState();
+      }
+    }
+
+    let bannerHideTimer = null;
+    function showCenterPointBanner(displayName, deltaValue, playerObj = null) {
+      const container = document.getElementById('centerBannerContainer');
+      if (!container) return;
+      const isPositive = deltaValue >= 0;
+      const formattedDelta = isPositive ? `+${deltaValue} Poin` : `${deltaValue} Poin`;
+      const statusHeader = isPositive ? 'POIN DITAMBAHKAN' : 'POIN DIKURANGI';
+      const avaKey = String(displayName || '').trim().toLowerCase();
+      const avaSrc = getAvatarUrl(displayName);
+      fetchRobloxAvatar(displayName);
+      const p = playerObj || players.find(item => item.name.toLowerCase() === avaKey);
+      const gearChips = [];
+      if (p?.rod) gearChips.push(`<span class="px-2 py-0.5 rounded-full bg-slate-950/35 border border-white/25 text-[10px] font-bold text-white">🎣 ${escapeHtml(p.rod)}</span>`);
+      if (p?.clash) gearChips.push(`<span class="px-2 py-0.5 rounded-full bg-slate-950/35 border border-white/25 text-[10px] font-bold text-white">⚡ ${escapeHtml(p.clash)}</span>`);
+      if (p?.pet) gearChips.push(`<span class="px-2 py-0.5 rounded-full bg-slate-950/35 border border-white/25 text-[10px] font-bold text-white">🐾 ${escapeHtml(p.pet)}</span>`);
+      if (bannerHideTimer) clearTimeout(bannerHideTimer);
+      container.innerHTML = `
+        <div class="center-point-banner ${isPositive ? 'banner-plus' : 'banner-minus'} px-5 py-4 rounded-2xl flex flex-col items-center justify-center text-center">
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-white/85 mb-2">${statusHeader}</span>
+          <img src="${escapeHtml(avaSrc)}" data-roblox-user="${escapeHtml(avaKey)}" alt="${escapeHtml(displayName)}" class="w-16 h-16 rounded-full object-cover bg-slate-900 border-2 border-white shadow-lg mb-2">
+          <div class="font-brand font-black text-white text-lg sm:text-xl leading-snug break-words w-full drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">${escapeHtml(displayName)}</div>
+          ${gearChips.length ? `<div class="mt-1.5 flex flex-wrap items-center justify-center gap-1">${gearChips.join('')}</div>` : ''}
+          <div class="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-950/30 border border-white/35 font-mono-num font-black text-white text-base sm:text-lg">
+            <span>${isPositive ? '✓' : '−'}</span><span>${formattedDelta}</span>
+          </div>
+        </div>
+      `;
+      bannerHideTimer = setTimeout(() => { container.innerHTML = ''; }, 2600);
+    }
+
+    async function fetchSupabaseCatches() {
+      try {
+        const queryUrl = `${SUPABASE_URL}/rest/v1/catches_public?select=*&id=gt.${encodeURIComponent(lastCatchId)}&order=id.asc`;
+        const res = await fetchWithTimeout(queryUrl, { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) return;
+        let updated = false, lastEventPlayer = null, lastEventDelta = 0;
+        rows.forEach(row => {
+          const rowId = Number(row.id) || 0;
+          if (rowId > lastCatchId) {
+            lastCatchId = rowId;
+            const pointsAdded = Number(row.points) || 0;
+            const incomingName = String(row.player_name || '').trim();
+            if (!incomingName) return;
+            const existing = players.find(p => p.name.toLowerCase() === incomingName.toLowerCase());
+            if (existing) {
+              existing.points = Math.max(0, +(existing.points + pointsAdded).toFixed(2));
+              if (row.fish_name) existing.note = row.fish_name;
+              if (row.rod) existing.rod = row.rod;
+              if (row.clash) existing.clash = row.clash;
+              if (row.pet) existing.pet = row.pet;
+              lastEventPlayer = existing;
+            } else {
+              const newId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+              const newPlayer = { id: newId, realName: '', name: incomingName, rod: row.rod || '', clash: row.clash || '', pet: row.pet || '', points: Math.max(0, pointsAdded), note: row.fish_name || '', paid: eventInfo.fee === 'FREE' };
+              players.push(newPlayer); displayOrderIds.push(newId); fetchRobloxAvatar(incomingName); lastEventPlayer = newPlayer;
+            }
+            lastEventDelta = pointsAdded; updated = true;
+          }
+        });
+        if (updated) {
+          saveState(); renderLeaderboard();
+          if (lastEventPlayer) showCenterPointBanner(lastEventPlayer.name, lastEventDelta, lastEventPlayer);
+          scheduleLeaderboardSort("🐟 Tangkapan baru masuk! Ranking diurutkan dalam 10 detik...");
+        }
+      } catch (e) {}
+    }
+
+    let toastTimeout;
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden'); toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('flex'); }, 3200);
+    }
+
+    function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+    function isLocked() { return timerStatus === 'FINISHED' && document.getElementById('lockOnFinish').checked; }
+
+    function renderTimer() {
+      const display = document.getElementById('timerDisplay'), badge = document.getElementById('timerStatusBadge'), subtext = document.getElementById('timerSubtext'), card = document.getElementById('timerCard'), btnStart = document.getElementById('btnStart'), btnStartLabel = document.getElementById('btnStartLabel'), btnPause = document.getElementById('btnPause'), lockBadge = document.getElementById('lockBadge');
+      display.textContent = formatTime(remainingSeconds);
+      subtext.textContent = `Durasi Sesi: ${Math.round(durationSeconds / 60)} Menit`;
+      card.classList.remove('timer-urgent');
+      display.classList.remove('text-rose-500', 'text-amber-400', 'text-emerald-400');
+      if (timerStatus === 'RUNNING') {
+        badge.textContent = 'BERJALAN'; badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        btnStart.disabled = true; btnPause.disabled = false;
+        if (remainingSeconds <= 60) { display.classList.add('text-rose-500'); card.classList.add('timer-urgent'); } else display.classList.add('text-emerald-400');
+      } else if (timerStatus === 'PAUSED') {
+        badge.textContent = 'DI-PAUSE'; badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30';
+        btnStart.disabled = false; btnStartLabel.textContent = 'Lanjut'; btnPause.disabled = true; display.classList.add('text-amber-400');
+      } else if (timerStatus === 'FINISHED') {
+        badge.textContent = 'WAKTU HABIS'; badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30';
+        btnStart.disabled = true; btnPause.disabled = true; display.classList.add('text-rose-500');
+      } else {
+        badge.textContent = 'STANDBY'; badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+        btnStart.disabled = false; btnStartLabel.textContent = 'Mulai'; btnPause.disabled = true;
+      }
+      if (isLocked()) lockBadge.classList.remove('hidden'); else lockBadge.classList.add('hidden');
+    }
+
+    function startTimerInterval() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerStatus !== 'RUNNING' || !targetTimestamp) { clearInterval(timerInterval); return; }
+        remainingSeconds = Math.max(0, Math.ceil((targetTimestamp - Date.now()) / 1000));
+        if (remainingSeconds <= 0) { remainingSeconds = 0; clearInterval(timerInterval); timerStatus = 'FINISHED'; showToast('Waktu sesi Galatama telah habis!', '⏰'); renderLeaderboard(); }
+        saveState(); renderTimer();
+      }, 1000);
+    }
+
+    function startTimer() { if (remainingSeconds <= 0) return; targetTimestamp = Date.now() + remainingSeconds * 1000; timerStatus = 'RUNNING'; saveState(); renderTimer(); renderLeaderboard(); updateStartCountdown(); startTimerInterval(); }
+    function pauseTimer() { clearInterval(timerInterval); timerStatus = 'PAUSED'; if (targetTimestamp) remainingSeconds = Math.max(0, Math.ceil((targetTimestamp - Date.now()) / 1000)); saveState(); renderTimer(); }
+    function resetTimer() { clearInterval(timerInterval); timerStatus = 'STANDBY'; remainingSeconds = durationSeconds; targetTimestamp = null; saveState(); renderTimer(); renderLeaderboard(); updateStartCountdown(); }
+    function setDuration(minutes) { clearInterval(timerInterval); timerStatus = 'STANDBY'; durationSeconds = minutes * 60; remainingSeconds = durationSeconds; targetTimestamp = null; eventInfo.durationMinutes = minutes; saveState(); renderEventCard(); renderTimer(); renderLeaderboard(); showToast(`Timer diatur ke ${minutes} menit`, '⏱️'); }
+    function applyCustomDuration() { const val = parseInt(document.getElementById('customMinutes').value, 10); if (!val || val < 1) { showToast('Masukkan jumlah menit yang valid', '⚠️'); return; } setDuration(val); document.getElementById('customMinutes').value = ''; }
+    document.getElementById('lockOnFinish').addEventListener('change', () => { saveState(); renderTimer(); renderLeaderboard(); });
+
+    function handleQuickAddPlayer(e) {
+      e.preventDefault();
+      if (isLocked()) { showToast('Poin terkunci karena waktu sesi sudah habis!', '🔒'); return; }
+      const realNameRaw = document.getElementById('quickRealNameInput').value.trim();
+      const nameRaw = document.getElementById('quickNameInput').value.trim();
+      const rodRaw = document.getElementById('quickRodInput').value.trim();
+      const clashRaw = document.getElementById('quickClashInput').value.trim();
+      const petRaw = document.getElementById('quickPetInput').value.trim();
+      const ptsRaw = parseFloat(document.getElementById('quickPointInput').value);
+      const pts = isNaN(ptsRaw) ? 0 : Math.max(0, ptsRaw);
+      const isPaid = document.getElementById('quickPayInput').value === 'P';
+      if (!nameRaw) return;
+      const existing = players.find(p => p.name.toLowerCase() === nameRaw.toLowerCase());
+      if (existing) {
+        const oldPts = existing.points;
+        if (realNameRaw) existing.realName = realNameRaw;
+        if (rodRaw) existing.rod = rodRaw;
+        if (clashRaw) existing.clash = clashRaw;
+        if (petRaw) existing.pet = petRaw;
+        existing.name = nameRaw; existing.paid = isPaid;
+        existing.points = Math.max(0, +(existing.points + pts).toFixed(2));
+        const diff = +(existing.points - oldPts).toFixed(2);
+        renderLeaderboard(); fetchRobloxAvatar(existing.name);
+        if (diff !== 0) showCenterPointBanner(existing.name, diff, existing);
+        saveState(); scheduleLeaderboardSort("✏️ Data peserta diperbarui! Ranking diurutkan dalam 10 detik...");
+      } else {
+        const newId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const newPlayer = { id: newId, realName: realNameRaw, name: nameRaw, rod: rodRaw, clash: clashRaw, pet: petRaw, points: +pts.toFixed(2), note: 'Manual', paid: isPaid };
+        players.push(newPlayer); displayOrderIds.push(newId);
+        renderLeaderboard(); fetchRobloxAvatar(nameRaw);
+        if (pts > 0) showCenterPointBanner(nameRaw, pts, newPlayer);
+        saveState(); scheduleLeaderboardSort("➕ Peserta ditambahkan! Ranking diurutkan dalam 10 detik...");
+      }
+      ['quickRealNameInput','quickNameInput','quickRodInput','quickClashInput','quickPetInput','quickPointInput'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('quickRealNameInput').focus();
+    }
+
+    function openAddPlayerModal(editId = '') {
+      if (isLocked()) { showToast('Poin terkunci karena waktu sesi sudah habis!', '🔒'); return; }
+      const titleEl = document.getElementById('playerModalTitle'), editingInput = document.getElementById('editingPlayerId'), modeWrapper = document.getElementById('modeWrapper');
+      if (editId) {
+        const p = players.find(item => item.id === editId);
+        if (!p) return;
+        titleEl.textContent = '✏️ Edit Peserta & Gear'; editingInput.value = p.id;
+        document.getElementById('realNameInput').value = p.realName || ''; document.getElementById('displayNameInput').value = p.name || '';
+        document.getElementById('rodInput').value = p.rod || ''; document.getElementById('clashInput').value = p.clash || ''; document.getElementById('petInput').value = p.pet || '';
+        document.getElementById('pointInput').value = p.points; document.getElementById('payStatusInput').value = p.paid ? 'P' : 'UN';
+        modeWrapper.classList.add('hidden');
+      } else {
+        titleEl.textContent = 'Tambah / Update Peserta'; editingInput.value = '';
+        ['realNameInput','displayNameInput','rodInput','clashInput','petInput'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('pointInput').value = '0'; document.getElementById('payStatusInput').value = eventInfo.fee === 'FREE' ? 'P' : 'UN';
+        document.getElementById('modeInput').value = 'add'; modeWrapper.classList.remove('hidden');
+      }
+      const modal = document.getElementById('addPlayerModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+      setTimeout(() => document.getElementById('realNameInput').focus(), 50);
+    }
+
+    function closeAddPlayerModal() { const modal = document.getElementById('addPlayerModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+    function handlePlayerSubmit(e) {
+      e.preventDefault();
+      if (isLocked()) { showToast('Poin terkunci karena waktu sesi sudah habis!', '🔒'); return; }
+      const editId = document.getElementById('editingPlayerId').value, realNameRaw = document.getElementById('realNameInput').value.trim(), nameRaw = document.getElementById('displayNameInput').value.trim(), rodRaw = document.getElementById('rodInput').value.trim(), clashRaw = document.getElementById('clashInput').value.trim(), petRaw = document.getElementById('petInput').value.trim(), ptsRaw = parseFloat(document.getElementById('pointInput').value), pts = isNaN(ptsRaw) ? 0 : Math.max(0, ptsRaw), mode = document.getElementById('modeInput').value, isPaid = document.getElementById('payStatusInput').value === 'P';
+      if (!nameRaw) return;
+      if (editId) {
+        const p = players.find(item => item.id === editId);
+        if (p) {
+          const oldPts = p.points; p.realName = realNameRaw; p.name = nameRaw; p.rod = rodRaw; p.clash = clashRaw; p.pet = petRaw; p.paid = isPaid; p.points = Math.max(0, +pts.toFixed(2));
+          const diff = +(p.points - oldPts).toFixed(2);
+          closeAddPlayerModal(); renderLeaderboard(); fetchRobloxAvatar(p.name);
+          if (diff !== 0) showCenterPointBanner(p.name, diff, p);
+          saveState(); scheduleLeaderboardSort("✏️ Data peserta diperbarui! Ranking diurutkan dalam 10 detik..."); return;
+        }
+      }
+      const existing = players.find(p => p.name.toLowerCase() === nameRaw.toLowerCase());
+      if (existing) {
+        const oldPts = existing.points;
+        if (realNameRaw) existing.realName = realNameRaw; if (rodRaw) existing.rod = rodRaw; if (clashRaw) existing.clash = clashRaw; if (petRaw) existing.pet = petRaw;
+        existing.name = nameRaw; existing.paid = isPaid; existing.points = mode === 'add' ? Math.max(0, +(existing.points + pts).toFixed(2)) : Math.max(0, +pts.toFixed(2));
+        const diff = +(existing.points - oldPts).toFixed(2);
+        closeAddPlayerModal(); renderLeaderboard(); fetchRobloxAvatar(existing.name);
+        if (diff !== 0) showCenterPointBanner(existing.name, diff, existing);
+        saveState(); scheduleLeaderboardSort("✏️ Data peserta diperbarui! Ranking diurutkan dalam 10 detik...");
+      } else {
+        const newId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const newPlayer = { id: newId, realName: realNameRaw, name: nameRaw, rod: rodRaw, clash: clashRaw, pet: petRaw, points: +pts.toFixed(2), note: 'Manual', paid: isPaid };
+        players.push(newPlayer); displayOrderIds.push(newId);
+        closeAddPlayerModal(); renderLeaderboard(); fetchRobloxAvatar(nameRaw);
+        if (pts > 0) showCenterPointBanner(nameRaw, pts, newPlayer);
+        saveState(); scheduleLeaderboardSort("➕ Peserta ditambahkan! Ranking diurutkan dalam 10 detik...");
+      }
+    }
+
+    function openPointPopup(id, operation) {
+      if (isLocked()) { showToast('Poin terkunci karena waktu habis!', '🔒'); return; }
+      const p = players.find(item => item.id === id); if (!p) return;
+      activePointPlayerId = id; activePointOperation = operation;
+      const avaEl = document.getElementById('pointPopupAva'), badge = document.getElementById('pointPopupBadge'), title = document.getElementById('pointPopupTitle'), subtitle = document.getElementById('pointPopupSubtitle'), stepBtns = document.querySelectorAll('.point-step-btn');
+      if (avaEl) { avaEl.src = getAvatarUrl(p.name); avaEl.setAttribute('data-roblox-user', p.name.toLowerCase()); avaEl.classList.remove('hidden'); fetchRobloxAvatar(p.name); }
+      title.textContent = `${p.name} (${p.points} pt)`;
+      if (operation === 'add') {
+        badge.textContent = '➕ TAMBAH POIN'; badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        subtitle.textContent = 'Pilih angka untuk MENAMBAH poin:';
+        stepBtns.forEach(btn => { const s = btn.getAttribute('data-step'); btn.textContent = `+${s}`; btn.className = 'point-step-btn py-3.5 rounded-xl font-mono-num font-extrabold text-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 border border-emerald-500/40 transition active:scale-95 cursor-pointer'; });
+      } else {
+        badge.textContent = '➖ KURANGI POIN'; badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30';
+        subtitle.textContent = 'Pilih angka untuk MENGURANGI poin (minimal 0):';
+        stepBtns.forEach(btn => { const s = btn.getAttribute('data-step'); btn.textContent = `-${s}`; btn.className = 'point-step-btn py-3.5 rounded-xl font-mono-num font-extrabold text-lg bg-rose-500/15 hover:bg-rose-500 hover:text-white text-rose-400 border border-rose-500/40 transition active:scale-95 cursor-pointer'; });
+      }
+      const modal = document.getElementById('pointPopupModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closePointPopup() { const modal = document.getElementById('pointPopupModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); activePointPlayerId = null; }
+    function confirmPointStep(stepValue) { if (!activePointPlayerId) return; const delta = activePointOperation === 'add' ? stepValue : -stepValue; const id = activePointPlayerId; closePointPopup(); adjustPoints(id, delta); }
+
+    function adjustPoints(id, delta) {
+      if (isLocked()) { showToast('Poin terkunci karena waktu habis!', '🔒'); return; }
+      const p = players.find(item => item.id === id); if (!p) return;
+      const oldPoints = p.points; p.points = Math.max(0, +(p.points + delta).toFixed(2));
+      const actualDelta = +(p.points - oldPoints).toFixed(2);
+      saveState(); renderLeaderboard();
+      showCenterPointBanner(p.name, actualDelta === 0 && delta < 0 ? 0 : actualDelta, p);
+      scheduleLeaderboardSort("⚡ Poin diubah! Ranking otomatis diurutkan dalam 10 detik...");
+    }
+
+    function togglePayStatus(id) { const p = players.find(item => item.id === id); if (!p) return; p.paid = !p.paid; saveState(); renderLeaderboard(); showToast(`${p.name}: ${p.paid ? 'Paid (P)' : 'Unpaid (UN)'}`, p.paid ? '💚' : '🔴'); }
+    function editPlayerPrompt(id) { openAddPlayerModal(id); }
+    function removePlayer(id) { if (isLocked()) { showToast('Terkunci karena waktu habis!', '🔒'); return; } const p = players.find(item => item.id === id); if (!p) return; if (confirm(`Hapus ${p.name} dari klasemen?`)) { players = players.filter(item => item.id !== id); displayOrderIds = displayOrderIds.filter(itemId => itemId !== id); saveState(); renderLeaderboard(); showToast(`${p.name} dihapus dari klasemen`, '🗑️'); } }
+
+    function confirmResetAll() {
+      if (confirm('Reset seluruh klasemen dan timer ke awal?')) {
+        players = []; displayOrderIds = []; lastCatchId = 0;
+        if (leaderboardUpdateTimer) clearTimeout(leaderboardUpdateTimer);
+        const sortBadge = document.getElementById('sortPendingBadge'); if (sortBadge) sortBadge.classList.add('hidden');
+        resetTimer(); saveState(); renderLeaderboard(); showToast('Semua data sesi telah di-reset', '🧹');
+      }
+    }
+
+    function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
+    function getPointColorClass(rank, points) {
+      if (points <= 0) return 'text-slate-500';
+      if (rank === 1) return 'text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.75)]';
+      if (rank === 2) return 'text-slate-200 drop-shadow-[0_0_10px_rgba(226,232,240,0.65)]';
+      if (rank === 3) return 'text-orange-400 drop-shadow-[0_0_10px_rgba(251,146,60,0.75)]';
+      return 'text-cyan-400';
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById('leaderboardBody'), emptyState = document.getElementById('emptyState'), search = document.getElementById('searchPlayer').value.trim().toLowerCase(), datalist = document.getElementById('existingPlayersList');
+      syncDisplayOrder(false);
+      const totalPlayers = players.length, totalPoints = +players.reduce((sum, p) => sum + (Number(p.points) || 0), 0).toFixed(2), paidCount = players.filter(p => p.paid).length;
+      document.getElementById('statTotalPlayers').textContent = totalPlayers; document.getElementById('statTotalPoints').textContent = totalPoints;
+      document.getElementById('statPaidCount').textContent = paidCount; document.getElementById('statUnpaidCount').textContent = totalPlayers - paidCount;
+      const evtPartEl = document.getElementById('evtParticipantCard'); if (evtPartEl) evtPartEl.textContent = totalPlayers;
+      datalist.innerHTML = players.map(p => `<option value="${escapeHtml(p.name)}">`).join('');
+      if (players.length === 0) { tbody.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
+      emptyState.classList.add('hidden');
+      const orderedPlayers = displayOrderIds.map(id => players.find(p => p.id === id)).filter(Boolean);
+      const filtered = orderedPlayers.map((p, index) => ({ ...p, rank: index + 1 })).filter(p => p.name.toLowerCase().includes(search) || (p.realName && p.realName.toLowerCase().includes(search)) || (p.rod && p.rod.toLowerCase().includes(search)) || (p.clash && p.clash.toLowerCase().includes(search)) || (p.pet && p.pet.toLowerCase().includes(search)));
+      const lockedAttr = isLocked() ? 'disabled opacity-40 pointer-events-none' : '';
+      tbody.innerHTML = filtered.map(p => {
+        let rankBadge = `<span class="font-mono-num font-bold text-slate-400">#${p.rank}</span>`, rowBg = 'hover:bg-purple-500/[0.04]';
+        if (p.rank === 1 && p.points > 0) { rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-extrabold text-xs shadow-sm shadow-amber-500/20">🥇</span>`; rowBg = 'bg-gradient-to-r from-amber-500/[0.07] to-transparent hover:from-amber-500/[0.11]'; }
+        else if (p.rank === 2 && p.points > 0) { rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-300/15 text-slate-200 border border-slate-400/30 font-extrabold text-xs">🥈</span>`; rowBg = 'bg-gradient-to-r from-slate-300/[0.05] to-transparent hover:from-slate-300/[0.08]'; }
+        else if (p.rank === 3 && p.points > 0) { rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-orange-600/20 text-orange-400 border border-orange-500/30 font-extrabold text-xs">🥉</span>`; rowBg = 'bg-gradient-to-r from-orange-500/[0.05] to-transparent hover:from-orange-500/[0.08]'; }
+        const avaKey = p.name.toLowerCase(), avaSrc = getAvatarUrl(p.name);
+        const gearBadges = [];
+        if (p.rod) gearBadges.push(`<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">🎣 ${escapeHtml(p.rod)}</span>`);
+        if (p.clash) gearBadges.push(`<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 text-[10px] font-semibold">⚡ ${escapeHtml(p.clash)}</span>`);
+        if (p.pet) gearBadges.push(`<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-semibold">🐾 ${escapeHtml(p.pet)}</span>`);
+        const payBadge = p.paid ? `<button type="button" onclick="togglePayStatus('${p.id}')" title="Paid" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/40 font-mono-num font-extrabold text-xs transition active:scale-95 cursor-pointer">P</button>` : `<button type="button" onclick="togglePayStatus('${p.id}')" title="Unpaid" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/40 font-mono-num font-extrabold text-xs transition active:scale-95 cursor-pointer">UN</button>`;
+        return `
+          <tr class="${rowBg} transition player-row-wrapper" id="row-wrapper-${p.id}">
+            <td class="py-3 px-2 sm:px-3 text-center">${rankBadge}</td>
+            <td class="py-3 px-2 sm:px-3">
+              <div class="flex items-center gap-2.5">
+                <img src="${escapeHtml(avaSrc)}" data-roblox-user="${escapeHtml(avaKey)}" alt="${escapeHtml(p.name)}" class="w-10 h-10 rounded-full object-cover bg-slate-800 ava-ring shrink-0" loading="lazy">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-brand font-bold text-slate-100 text-xs sm:text-sm">${escapeHtml(p.name)}</span>
+                    ${p.realName ? `<span class="text-[11px] font-medium text-slate-400">(${escapeHtml(p.realName)})</span>` : ''}
+                  </div>
+                  ${gearBadges.length ? `<div class="flex flex-wrap items-center gap-1 mt-1">${gearBadges.join('')}</div>` : ''}
+                  ${p.note ? `<div class="text-[11px] text-cyan-400/90 mt-0.5">🐟 ${escapeHtml(p.note)}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-2 sm:px-3 text-center">${payBadge}</td>
+            <td class="py-3 px-2 sm:px-3 text-right font-mono-num font-extrabold text-base sm:text-lg ${getPointColorClass(p.rank, p.points)}"><span id="pts-${p.id}">${p.points}</span></td>
+            <td class="py-3 px-2 sm:px-3"><div class="flex items-center justify-center gap-1.5 ${lockedAttr}"><button type="button" onclick="openPointPopup('${p.id}', 'sub')" class="w-9 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500 hover:text-white border border-rose-500/40 text-base font-mono-num font-extrabold text-rose-400 transition active:scale-95 cursor-pointer">−</button><button type="button" onclick="openPointPopup('${p.id}', 'add')" class="w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-500/40 text-base font-mono-num font-extrabold text-emerald-400 transition active:scale-95 cursor-pointer">+</button></div></td>
+            <td class="py-3 px-2 sm:px-3 text-right"><div class="inline-flex items-center gap-1 ${lockedAttr}"><button type="button" onclick="editPlayerPrompt('${p.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-purple-500/20 hover:text-purple-300 text-slate-300 text-xs cursor-pointer transition">✏️</button><button type="button" onclick="removePlayer('${p.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-400 text-xs cursor-pointer transition">🗑️</button></div></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openWhatsAppWithText(text) {
+      const encoded = encodeURIComponent(text);
+      if (encoded.length > 3500) {
+        copyRecap();
+        showToast('Teks terlalu panjang untuk URL WA — sudah disalin, tinggal paste!', '📋');
+        return;
+      }
+      const waUrl = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? `https://wa.me/?text=${encoded}` : `https://api.whatsapp.com/send?text=${encoded}`;
+      const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!win || win.closed || typeof win.closed === 'undefined') window.location.href = waUrl;
+    }
+
+    function buildEventInfoText() {
+      return [`🎣 *${eventInfo.title}* 🎣`, `━━━━━━━━━━━━━━━━━━━━`, `💵 Biaya: *${eventInfo.fee}*`, `⏰ Start: *${eventInfo.startTimeText}*`, `⏱️ Durasi: *${eventInfo.durationMinutes} Menit*`, `🌍 Map: *${eventInfo.mapName}*`, `👥 ADD Host: *${eventInfo.hostAdd}*`, `🏆 Total Hadiah: *${eventInfo.totalPrize}*`, `━━━━━━━━━━━━━━━━━━━━`, `📋 *Rules:* ${eventInfo.rulesSummary}`, `🎯 *Aturan Poin:* ${eventInfo.pointRulesText}`, `🏅 *Reward:* ${eventInfo.rewardDetailText}`, `━━━━━━━━━━━━━━━━━━━━`, `👥 *Slot Terisi:* ${players.length} Peserta`, `_Powered by AZC Galtam Dashboard_`].join('\n');
+    }
+
+    function shareEventInfoToWA(e) { if (e) e.preventDefault(); openWhatsAppWithText(buildEventInfoText()); }
+
+    function buildRecapText() {
+      const sorted = [...players].sort((a, b) => b.points - a.points);
+      const statusText = timerStatus === 'FINISHED' ? 'FINAL' : `SISA WAKTU: ${formatTime(remainingSeconds)}`;
+      const paidCount = sorted.filter(p => p.paid).length;
+      const lines = [`🎣 *KLASEMEN ${eventInfo.title}* 🎣`, `🌍 Map: *${eventInfo.mapName}* | ⏱️ *${statusText}*`, `👥 Peserta: ${sorted.length} (Paid: ${paidCount} | Unpaid: ${sorted.length - paidCount})`, `━━━━━━━━━━━━━━━━━━━━`];
+      if (sorted.length === 0) lines.push(`_Belum ada peserta._`);
+      else sorted.forEach((p, idx) => {
+        const rank = idx + 1, medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}.`;
+        const gearParts = [p.rod, p.clash, p.pet].filter(Boolean);
+        lines.push(`${medal} ${p.realName ? p.realName + ' ' : ''}*${p.name}* ${p.paid ? '[P]' : '[UN]'} — *${p.points} pt*${gearParts.length ? ` [${gearParts.join(' | ')}]` : ''}${p.note ? ` _(${p.note})_` : ''}`);
+      });
+      lines.push(`━━━━━━━━━━━━━━━━━━━━`, `_Updated via AZC Galtam Dashboard_`);
+      return lines.join('\n');
+    }
+
+    function copyRecap() { const text = buildRecapText(); if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(() => showToast('Rekap disalin!', '📋')).catch(() => showFallbackCopy(text)); return; } showFallbackCopy(text); }
+    function showFallbackCopy(text) { document.getElementById('fallbackCopyText').value = text; const m = document.getElementById('copyFallbackModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeCopyFallbackModal() { const m = document.getElementById('copyFallbackModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function selectAndCopyFallback() { const ta = document.getElementById('fallbackCopyText'); ta.focus(); ta.select(); try { document.execCommand('copy'); showToast('Berhasil disalin!', '📋'); } catch (e) {} }
+    function shareToWhatsApp(e) { if (e) e.preventDefault(); openWhatsAppWithText(buildRecapText()); }
+  </script>
+</body>
+</html>
